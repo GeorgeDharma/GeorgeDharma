@@ -7,6 +7,8 @@ from html import escape
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+from widget_motion import focus_band, scene, scene_styles
+
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "https://github.com/GeorgeDharma/"
 RAW = "https://raw.githubusercontent.com/GeorgeDharma/"
@@ -50,7 +52,9 @@ def txt(x, y, words, css="small", anchor="start"):
 
 
 def line(x1, y1, x2, y2, css):
-    return f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" class="{css}"/>'
+    return (
+        f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" class="{css}"/>'
+    )
 
 
 def circle(x, y, r, css):
@@ -62,14 +66,20 @@ def signed(value, prefix="", decimals=0):
 
 
 def rates_widget(rows):
-    selected = sorted((r for r in rows if r["budget_m"]), key=lambda r: number(r, "budget_m"))
+    selected = sorted(
+        (r for r in rows if r["budget_m"]), key=lambda r: number(r, "budget_m")
+    )
     sample = next(r for r in selected if number(r, "budget_m") == 20)
     held = number(sample, "other_worst_loss") / 1000
     fitted = number(sample, "fit_worst_loss") / 1000
     cap = max(number(r, "budget_m") for r in selected)
     top = (
         math.ceil(
-            max(number(r, k) for r in selected for k in ("fit_worst_loss", "other_worst_loss"))
+            max(
+                number(r, k)
+                for r in selected
+                for k in ("fit_worst_loss", "other_worst_loss")
+            )
             / 100000
         )
         * 100
@@ -86,11 +96,18 @@ def rates_widget(rows):
     for level in (0, top // 2, top):
         yy = y(level * 1000)
         g += [line(28, yy, 270, yy, "grid"), txt(22, yy + 3, level, "tick", "end")]
+    # Start on the study's €20m example, then visit the other tested budgets.
+    start = selected.index(sample)
+    cycle = selected[start:] + selected[:start]
+    g += [focus_band([(x(number(r, "budget_m")) - 8, 20) for r in cycle], 16, 57)]
     for r in selected:
         b = number(r, "budget_m")
         g += [txt(x(b), 89, f"{b:g}", "tick", "middle")]
-    g += [txt(294, 89, "€m", "tick", "end"), line(x(20), 21, x(20), 75, "guide")]
-    for field, css in [("fit_worst_loss", "primary"), ("other_worst_loss", "secondary")]:
+    g += [txt(294, 89, "€m", "tick", "end")]
+    for field, css in [
+        ("fit_worst_loss", "primary"),
+        ("other_worst_loss", "secondary"),
+    ]:
         points = [(x(number(r, "budget_m")), y(number(r, field))) for r in selected]
         path = " ".join(f"{xp:.2f},{yp:.2f}" for xp, yp in points)
         g += [f'<polyline points="{path}" class="{css}"/>']
@@ -99,20 +116,40 @@ def rates_widget(rows):
                 circle(
                     xp,
                     yp,
-                    3.2 if number(r, "budget_m") == 20 else 1.9,
+                    2.0,
                     "dot" if css == "primary" else "other-dot",
                 )
             ]
+    readouts = []
+    for idx, row in enumerate(cycle):
+        budget = number(row, "budget_m")
+        xx = x(budget)
+        fitted_y = y(number(row, "fit_worst_loss"))
+        further_y = y(number(row, "other_worst_loss"))
+        g.append(
+            scene(
+                idx,
+                line(xx, 21, xx, 75, "crosshair")
+                + circle(xx, fitted_y, 4.1, "selected-dot")
+                + circle(xx, further_y, 4.1, "selected-ring"),
+            )
+        )
+        loss = number(row, "other_worst_loss") / 1000
+        readouts.append(
+            (
+                f"€{loss:,.0f}k",
+                "Worst loss on 4 further shocks",
+                f"€{budget:g}m hedge cap",
+                f"4 further shocks · €{budget:g}m cap",
+            )
+        )
     summary = f"At a €20m hedge cap, the worst loss was €{fitted:.0f}k on six design shocks and €{held:.0f}k on four further shocks."
     return {
         "name": "Swap hedging",
         "sector": "Fixed income",
         "method": "Hedge budget vs. stress loss",
         "chart": "".join(g),
-        "metric": f"€{held:.0f}k",
-        "label": "Worst loss on 4 further shocks",
-        "context": "€20m hedge cap",
-        "compact": "4 further shocks · €20m cap",
+        "readouts": readouts,
         "summary": summary,
     }
 
@@ -131,6 +168,8 @@ def options_widget(rows):
     tail = number(daily, "tail_mean") - number(band, "tail_mean")
     top = max(number(r, "trade_count") for _, r in selected)
     g = [txt(0, 10, "Average trades per simulated path", "chart-title")]
+    cycle = [1, 2, 3, 0]
+    g.append(focus_band([(-3, 18 + 18 * i) for i in cycle], 281, 16))
     for idx, (name, row) in enumerate(selected):
         value = number(row, "trade_count")
         yy = 26 + 18 * idx
@@ -138,9 +177,38 @@ def options_widget(rows):
         g += [
             txt(0, yy + 3.5, name, "tick"),
             line(50, yy, 227, yy, "track"),
-            line(50, yy, end, yy, "bar-main" if idx == 1 else "bar-other"),
+            line(50, yy, end, yy, "bar-other"),
             txt(269, yy + 4, f"{value:.0f}", "chart-num", "end"),
         ]
+    readouts = []
+    for phase, idx in enumerate(cycle):
+        name, row = selected[idx]
+        yy = 26 + 18 * idx
+        length = 177 * number(row, "trade_count") / top
+        g.append(
+            scene(
+                phase,
+                f'<g transform="translate(50 {yy})"><g class="trace">'
+                + line(0, 0, length, 0, "bar-main")
+                + circle(length, 0, 3.5, "dot")
+                + "</g></g>",
+            )
+        )
+        change = number(row, "cash_cost") - number(daily, "cash_cost")
+        rule = (
+            "Daily rule (baseline)"
+            if idx == 0
+            else f"{name.split()[0]}-point rule vs. daily"
+        )
+        phone = "daily rule · baseline" if idx == 0 else f"{name} vs. daily · cost/path"
+        readouts.append(
+            (
+                signed(change, "$") if idx else "$0",
+                "Trading cost change per path",
+                rule,
+                phone,
+            )
+        )
     summary = (
         f"Daily hedging averaged {number(daily, 'trade_count'):.0f} trades per path, against {number(band, 'trade_count'):.0f} for the 2.5-point delta rule. "
         f"The rule changed average trading cost by {signed(cost, '$')} and the mean loss in the worst 5% of paths by {signed(tail, '$')}."
@@ -150,10 +218,7 @@ def options_widget(rows):
         "sector": "Equity derivatives",
         "method": "Rebalancing a European put",
         "chart": "".join(g),
-        "metric": signed(cost, "$"),
-        "label": "Trading cost per path",
-        "context": "2.5-point rule vs. daily",
-        "compact": "cost per path vs. daily",
+        "readouts": readouts,
         "summary": summary,
     }
 
@@ -171,23 +236,42 @@ def momentum_widget(rows):
         txt(0, 10, "Active return · 95% intervals (pp)", "chart-title"),
         line(x(0), 19, x(0), 73, "guide"),
     ]
-    for idx, r in enumerate(investments):
-        yy = 25 + idx * 42 / max(1, len(investments) - 1)
+    ys = [
+        25 + idx * 42 / max(1, len(investments) - 1) for idx in range(len(investments))
+    ]
+    start = investments.index(sample)
+    cycle = list(range(start, len(investments))) + list(range(start))
+    g.append(focus_band([(-3, ys[i] - 7) for i in cycle], 281, 15))
+    readouts = []
+    for phase, idx in enumerate(cycle):
+        r, yy = investments[idx], ys[idx]
         weight = number(r, "sleeve_weight")
         left, right = x(number(r, "block_low") * 100), x(number(r, "block_high") * 100)
-        style = "primary" if weight == 0.25 else "interval"
+        mid = x(number(r, "active_arithmetic") * 100)
         g += [
             txt(0, yy + 3.5, f"{weight:.0%}", "tick"),
-            line(left, yy, right, yy, style),
-            line(left, yy - 3, left, yy + 3, style),
-            line(right, yy - 3, right, yy + 3, style),
-            circle(
-                x(number(r, "active_arithmetic") * 100),
-                yy,
-                3.8,
-                "dot" if weight == 0.25 else "neutral-dot",
+            line(left, yy, right, yy, "interval"),
+            line(left, yy - 3, left, yy + 3, "interval"),
+            line(right, yy - 3, right, yy + 3, "interval"),
+            circle(mid, yy, 3.3, "neutral-dot"),
+            scene(
+                phase,
+                f'<g transform="translate({mid:.2f} {yy:.2f})"><g class="trace">'
+                + line(left - mid, 0, right - mid, 0, "whisker")
+                + line(left - mid, -4.5, left - mid, 4.5, "whisker")
+                + line(right - mid, -4.5, right - mid, 4.5, "whisker")
+                + "</g></g>"
+                + circle(mid, yy, 4.4, "selected-dot"),
             ),
         ]
+        readouts.append(
+            (
+                f"{number(r, 'tracking_error'):.2%}",
+                "Annual tracking error",
+                f"{weight:.0%} momentum allocation",
+                f"tracking error · {weight:.0%} tilt",
+            )
+        )
     for val in sorted({low, 0, high}):
         g += [txt(x(val), 87, f"{val:g}".replace("-", "−"), "tick", "middle")]
     te = number(sample, "tracking_error")
@@ -200,10 +284,7 @@ def momentum_widget(rows):
         "sector": "Portfolio selection",
         "method": "Sizing a tilt to recent winners",
         "chart": "".join(g),
-        "metric": f"{te:.2%}",
-        "label": "Annual tracking error",
-        "context": "25% momentum allocation",
-        "compact": "tracking error · 25% tilt",
+        "readouts": readouts,
         "summary": summary,
     }
 
@@ -227,13 +308,28 @@ def widget(key, data, compact):
     .primary,.bar-main{{stroke:var(--accent)}}.secondary{{stroke:var(--aux);stroke-dasharray:4 3}}
     .interval,.bar-other{{stroke:var(--aux)}}.bar-main,.bar-other{{stroke-width:6;stroke-linecap:round}}
     .dot{{fill:var(--accent)}}.other-dot{{fill:var(--bg);stroke:var(--aux);stroke-width:1.4}}.neutral-dot{{fill:var(--aux)}}
+    .crosshair{{stroke:var(--accent);stroke-dasharray:2 2;stroke-width:1.2}}
+    .selected-dot{{fill:var(--accent);stroke:var(--bg);stroke-width:1.2}}
+    .selected-ring{{fill:var(--bg);stroke:var(--accent);stroke-width:2}}
+    .whisker{{stroke:var(--accent);stroke-width:2.7;stroke-linecap:round}}
     """
+    css += scene_styles(len(data["readouts"]))
+    readouts = []
+    for i, (metric, label, context, phone) in enumerate(data["readouts"]):
+        if compact:
+            content = txt(361, 47, metric, "metric-m", "end") + txt(
+                361, 65, phone, "mini", "end"
+            )
+        else:
+            content = (
+                txt(651, 55, metric, "metric")
+                + txt(652, 79, label, "small")
+                + txt(652, 100, context, "small")
+            )
+        readouts.append(scene(i, content, readout=True))
     if compact:
-        labels = (
-            txt(17, 24, data["sector"].upper(), "sector")
-            + txt(17, 54, data["name"], "title-m")
-            + txt(361, 47, data["metric"], "metric-m", "end")
-            + txt(361, 65, data["compact"], "mini", "end")
+        labels = txt(17, 24, data["sector"].upper(), "sector") + txt(
+            17, 54, data["name"], "title-m"
         )
         position = "translate(18 76) scale(1.13)"
         dividers = line(17, 71, 362, 71, "grid")
@@ -243,9 +339,6 @@ def widget(key, data, compact):
             txt(22, 29, data["sector"].upper(), "sector")
             + txt(22, 68, data["name"], "title")
             + txt(22, 96, data["method"], "method")
-            + txt(651, 55, data["metric"], "metric")
-            + txt(652, 79, data["label"], "small")
-            + txt(652, 100, data["context"], "small")
         )
         position = "translate(307 13) scale(1.07)"
         dividers = line(283, 20, 283, 103, "grid") + line(632, 20, 632, 103, "grid")
@@ -254,17 +347,24 @@ def widget(key, data, compact):
 <title id="t">{escape(data["name"])}</title><desc id="d">{escape(data["summary"])}</desc>
 <style>{css}</style><rect class="back" width="{w}" height="{h}" rx="7"/>
 <path d="M1 12v{h - 24}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-{labels}{dividers}<g transform="{position}">{data["chart"]}</g>
+{labels}{"".join(readouts)}{dividers}<g transform="{position}">{data["chart"]}</g>
 <path d="M{arrow_x - 5} {arrow_y + 5}l8 -8m-7 0h7v7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 '''
 
 
 def budget_choices(rows, outputs):
-    caps = sorted((r for r in rows if r["budget_m"]), key=lambda r: number(r, "budget_m"))
+    caps = sorted(
+        (r for r in rows if r["budget_m"]), key=lambda r: number(r, "budget_m")
+    )
     upper = (
         math.ceil(
-            max(number(r, k) for r in caps for k in ("fit_worst_loss", "other_worst_loss")) / 100000
+            max(
+                number(r, k)
+                for r in caps
+                for k in ("fit_worst_loss", "other_worst_loss")
+            )
+            / 100000
         )
         * 100
     )
@@ -320,8 +420,12 @@ def build(rows):
         data = draw(rows[key])
         repo = PROFILE + SOURCES[key][0]
         for size in ("wide", "compact"):
-            outputs[ROOT / "widgets" / f"{key}-{size}.svg"] = widget(key, data, size == "compact")
-        alt = escape(f"{data['name']}. {data['summary']} Open the Python project.", quote=True)
+            outputs[ROOT / "widgets" / f"{key}-{size}.svg"] = widget(
+                key, data, size == "compact"
+            )
+        alt = escape(
+            f"{data['name']}. {data['summary']} Open the Python project.", quote=True
+        )
         readouts.append(f'''<p><a href="{repo}"><picture>
   <source media="(max-width: 930px)" srcset="{RAW}GeorgeDharma/main/widgets/{key}-compact.svg">
   <img src="./widgets/{key}-wide.svg" width="100%" alt="{alt}">
@@ -342,7 +446,13 @@ def build(rows):
     before, section = original.split(before_marker)
     _, after = section.split(after_marker)
     outputs[readme] = (
-        before + before_marker + "\n\n" + "\n\n".join(readouts) + "\n\n" + after_marker + after
+        before
+        + before_marker
+        + "\n\n"
+        + "\n\n".join(readouts)
+        + "\n\n"
+        + after_marker
+        + after
     )
     return outputs
 

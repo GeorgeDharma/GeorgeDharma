@@ -8,12 +8,12 @@ I’m **George Dharma**, an MSc International Finance candidate at IAE Aix-Marse
 <p>
   <a href="https://georgedharma.github.io/"><img src="./widgets/portfolio.svg" width="111" alt="Open my finance portfolio"></a>
   <a href="#python-research"><img src="./widgets/research.svg" width="99" alt="Jump to Python research"></a>
-  <a href="https://www.linkedin.com/in/georgedharma/"><img src="./widgets/linkedin.svg" width="87" alt="George Dharma on LinkedIn"></a>
+  <a href="https://www.linkedin.com/in/georgedharma/"><img src="./widgets/linkedin.svg" width="39" alt="George Dharma on LinkedIn"></a>
 </p>
 
 ## Python research
 
-Select a chart to open its code and notebook.
+Each chart cycles through the settings I tested. Select one to open its code and notebook.
 
 <!-- research:begin -->
 

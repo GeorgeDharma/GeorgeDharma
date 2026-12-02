@@ -1,11 +1,14 @@
 """Draw the profile masthead using the European put in the options project."""
 
-from math import erf, exp, log, sqrt
+from math import erf, exp, floor, log, sqrt
 from pathlib import Path
+
+from widget_motion import CYCLE_SECONDS, HOLD
 
 ROOT = Path(__file__).resolve().parents[1]
 SANS = "Arial, Helvetica, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Consolas, monospace"
+SPOTS = (36, 48, 30)
 
 
 def put(spot, years):
@@ -28,6 +31,110 @@ def point(u, t, floor=False):
 
 def path(points):
     return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in points)
+
+
+def scan_samples():
+    """Reprice intermediate spots so the moving slice follows the curved surface."""
+    count = len(SPOTS)
+    samples = [(0.0, SPOTS[0])]
+    for i, spot in enumerate(SPOTS):
+        target = SPOTS[(i + 1) % count]
+        samples.append(((i + HOLD) / count, spot))
+        for step in range(1, 7):
+            part = step / 6
+            smooth = part**2 * (3 - 2 * part)
+            samples.append(
+                (
+                    (i + HOLD + (1 - HOLD) * part) / count,
+                    spot + (target - spot) * smooth,
+                )
+            )
+    return samples
+
+
+def quote_display(samples):
+    """Show the model quote for the nearest whole-dollar spot on the scan."""
+    updates = [(0.0, SPOTS[0])]
+    for (t0, a), (t1, b) in zip(samples, samples[1:]):
+        if a == b:
+            continue
+        step = 1 if b > a else -1
+        for spot in range(updates[-1][1] + step, floor(b + 0.5) + step, step):
+            crossing = (spot - step / 2 - a) / (b - a)
+            updates.append((t0 + (t1 - t0) * crossing, spot))
+
+    def quote(spot):
+        return (
+            f'<text x="10" y="33" class="plotlabel">${put(spot, 1):.2f}</text>'
+            f'<text x="132" y="32" class="spotlabel" text-anchor="end">SPOT ${spot}</text>'
+        )
+
+    rows = []
+    for spot in sorted({s for _, s in updates}):
+        changes = [(0.0, int(spot == SPOTS[0]))]
+        for t, s in updates[1:]:
+            visible = int(spot == s)
+            if changes[-1][1] != visible:
+                changes.append((t, visible))
+        changes.append((1.0, int(spot == SPOTS[0])))
+        times = ";".join(f"{t:.7f}" for t, _ in changes)
+        values = ";".join(str(v) for _, v in changes)
+        rows.append(
+            f'<g opacity="{changes[0][1]}">{quote(spot)}'
+            f'<animate attributeName="opacity" calcMode="discrete" dur="{CYCLE_SECONDS}s" '
+            f'repeatCount="indefinite" keyTimes="{times}" values="{values}"/></g>'
+        )
+    return (
+        f'<g class="still">{quote(SPOTS[0])}</g><g class="moving">{"".join(rows)}</g>'
+    )
+
+
+def scanner():
+    samples = scan_samples()
+    key_times = ";".join(f"{time:.6f}" for time, _ in samples)
+
+    def animated(tag, fixed, attributes):
+        first = " ".join(f'{name}="{values[0]}"' for name, values in attributes.items())
+        changes = "".join(
+            f'<animate attributeName="{name}" dur="{CYCLE_SECONDS}s" repeatCount="indefinite" '
+            f'keyTimes="{key_times}" values="{";".join(values)}"/>'
+            for name, values in attributes.items()
+        )
+        return (
+            f'<{tag} class="still" {fixed} {first}/>'
+            f'<{tag} class="moving" {fixed} {first}>{changes}</{tag}>'
+        )
+
+    slices, curtains, xs, ys = [], [], [], []
+    for _, spot in samples:
+        u = (spot - 25) / 30
+        top = [point(u, j / 12) for j in range(13)]
+        slices.append(path(top))
+        curtains.append(path(top + [point(u, 1, True), point(u, 0, True)]) + " Z")
+        x, y = top[-1]
+        xs.append(f"{x:.2f}")
+        ys.append(f"{y:.2f}")
+    return (
+        animated(
+            "path",
+            'fill="#ffe2a8" fill-opacity=".29" stroke="#ffe0a2" stroke-width=".75"',
+            {"d": curtains},
+        )
+        + animated(
+            "path",
+            'fill="none" stroke="#fff1bc" stroke-width="3.3" stroke-linecap="round"',
+            {"d": slices},
+        )
+        + animated(
+            "circle",
+            'r="6" fill="#192b30" stroke="#fff1bc" stroke-width="2.3"',
+            {"cx": xs, "cy": ys},
+        )
+        + '<g transform="translate(258 -1)"><rect width="142" height="43" rx="6" fill="#132329" stroke="#5b706c"/>'
+        + '<text x="10" y="13" class="readkey">1-YEAR PUT</text>'
+        + quote_display(samples)
+        + "</g>"
+    )
 
 
 def mesh():
@@ -60,26 +167,21 @@ def mesh():
         + "</g>"
     )
     cross = "".join(f'<path d="{path([point(u, t) for t in times])}"/>' for u in us)
-    ribs = '<g fill="none" stroke="url(#wire)" stroke-width=".72" opacity=".59">' + cross + "</g>"
-    sweep = "".join(
-        f'<path class="sweep" style="animation-delay:{(t * 7 - 7):.2f}s" d="{path([point(u, t) for u in us])}"/>'
-        for t in times[::2]
+    ribs = (
+        '<g fill="none" stroke="url(#wire)" stroke-width=".72" opacity=".59">'
+        + cross
+        + "</g>"
     )
     seam = path([point(0.5, t) for t in times])
     edge = path([point(u, 0) for u in us])
-    mx, my = point((36 - 25) / 30, 1)
     return (
         grid
         + surface[0]
         + curves
         + ribs
-        + sweep
-        + f'<path d="{seam}" fill="none" stroke="#ffd19e" stroke-width="1.65"/>'
+        + f'<path d="{seam}" fill="none" stroke="#ffd19e" stroke-width="1.25"/>'
         + f'<path d="{edge}" fill="none" stroke="url(#wire)" stroke-width="1.8"/>'
-        + f'<circle cx="{mx:.2f}" cy="{my:.2f}" r="6.1" fill="#15272b" stroke="#fdc99d" stroke-width="1"/>'
-        + f'<circle cx="{mx:.2f}" cy="{my:.2f}" r="2.4" fill="#ffe1ad"/>'
-        + f'<path d="M{mx + 5:.2f},{my - 4:.2f} l20,-21 h46" fill="none" stroke="#ddba8f" stroke-width="1"/>'
-        + f'<text x="{mx + 32:.2f}" y="{my - 31:.2f}" class="plotlabel">${put(36, 1):.2f}</text>'
+        + scanner()
         + '<text x="12" y="160" class="axislabel">$25</text><text x="303" y="193" class="axislabel">$55</text>'
         + '<text x="132" y="185" class="axislabel">STOCK PRICE</text>'
         + '<text x="392" y="132" class="axislabel">1Y</text>'
@@ -88,7 +190,9 @@ def mesh():
 
 def masthead(compact):
     w, h = (420, 337) if compact else (900, 278)
-    geometry = "translate(17 125) scale(.91)" if compact else "translate(420 47) scale(1.02)"
+    geometry = (
+        "translate(17 125) scale(.91)" if compact else "translate(420 47) scale(1.02)"
+    )
     bg = f'<rect width="{w}" height="{h}" rx="14" fill="url(#bg)"/><rect width="{w}" height="{h}" rx="14" fill="url(#dots)" opacity=".37"/>'
     if compact:
         identity = (
@@ -110,12 +214,12 @@ def masthead(compact):
             '<text x="447" y="32" class="caption">BLACK–SCHOLES</text>'
             '<text x="865" y="32" class="caption" text-anchor="end">EUROPEAN PUT</text>'
             '<path d="M447 246h418" stroke="#40504f"/>'
-            '<text x="447" y="263" class="caption">SPOT $36 · STRIKE $40</text>'
-            '<text x="865" y="263" class="caption" text-anchor="end">1 YEAR · VOL 20%</text>'
+            '<text x="447" y="263" class="caption">STRIKE $40 · RATE 6%</text>'
+            '<text x="865" y="263" class="caption" text-anchor="end">VOLATILITY 20%</text>'
         )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-labelledby="title description">
 <title id="title">George Dharma · Finance research</title>
-<desc id="description">European put value against stock price and time to expiry. At a $36 spot price, $40 strike, one year, 6% rate, zero dividends and 20% volatility, the price is $3.84.</desc>
+<desc id="description">European put value against stock price and time to expiry. The highlighted slice changes the stock price and shows the one-year put price. At $36 spot, $40 strike, 6% rate, zero dividends and 20% volatility, the put is $3.84.</desc>
 <defs>
   <linearGradient id="bg" x2="1" y2=".64" gradientUnits="objectBoundingBox"><stop stop-color="#181a25"/><stop offset=".52" stop-color="#192a30"/><stop offset="1" stop-color="#132b2c"/></linearGradient>
   <linearGradient id="skin" gradientUnits="userSpaceOnUse" x1="20" x2="385" y1="50" y2="158"><stop stop-color="#654936"/><stop offset=".46" stop-color="#3b4947"/><stop offset="1" stop-color="#163f43"/></linearGradient>
@@ -124,12 +228,11 @@ def masthead(compact):
 </defs>
 <style>
 text{{font-family:{SANS}}}.name{{fill:#fff6e6;font-weight:700}}.sub{{fill:#d7e5df}}
-.kicker,.caption,.axislabel,.plotlabel{{font-family:{MONO}}}
+.kicker,.caption,.axislabel,.plotlabel,.readkey,.spotlabel{{font-family:{MONO}}}
 .kicker{{fill:#ffd0a7;font-size:11.5px;font-weight:600;letter-spacing:1.75px}}
-.caption{{fill:#b5cbc7;font-size:10px;letter-spacing:.95px}}.axislabel{{fill:#a6c5bf;font-size:9px;letter-spacing:.5px}}.plotlabel{{fill:#ffe1ad;font-size:14px;font-weight:700}}
-.sweep{{fill:none;stroke:#e7fff3;stroke-width:1.5;opacity:0;animation:sweep 7s linear infinite}}
-@keyframes sweep{{0%,100%{{opacity:0}} 7%{{opacity:.82}} 20%,99%{{opacity:0}}}}
-@media(prefers-reduced-motion:reduce){{.sweep{{animation:none;opacity:0}}}}
+.caption{{fill:#b5cbc7;font-size:10px;letter-spacing:.95px}}.axislabel{{fill:#a6c5bf;font-size:9px;letter-spacing:.5px}}.plotlabel{{fill:#ffe1ad;font-size:19px;font-weight:700}}
+.readkey{{font-size:9px;letter-spacing:1px;fill:#b5cbc7}}.spotlabel{{font-size:10.5px;fill:#d7e5df}}
+.moving{{display:none}}@media(prefers-reduced-motion:no-preference){{.still{{display:none}}.moving{{display:inline}}}}
 </style>
 {bg}
 <path d="M0 0H68L0 28Z M73 0H100V67Z M100 72V100H32Z M0 33L27 100H0Z" fill="#ffbd89" transform="{mark}"/>
@@ -140,4 +243,6 @@ text{{font-family:{SANS}}}.name{{fill:#fff6e6;font-weight:700}}.sub{{fill:#d7e5d
 
 if __name__ == "__main__":
     for width, compact in [("wide", False), ("compact", True)]:
-        (ROOT / "widgets" / f"surface-{width}.svg").write_text(masthead(compact), encoding="utf-8")
+        (ROOT / "widgets" / f"surface-{width}.svg").write_text(
+            masthead(compact), encoding="utf-8"
+        )
