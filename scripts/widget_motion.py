@@ -1,7 +1,27 @@
 """Synchronise SVG chart highlights and their readouts without JavaScript."""
 
+from xml.etree import ElementTree as ET
+
 CYCLE_SECONDS = 12
 HOLD = 0.76
+SVG = "http://www.w3.org/2000/svg"
+
+
+def still_frame(svg):
+    """Make a complete first frame for browsers that isolate SVG image media queries."""
+    ET.register_namespace("", SVG)
+    root = ET.fromstring(svg)
+    for parent in root.iter():
+        for child in list(parent):
+            classes = set(child.get("class", "").split())
+            other_case = (
+                bool(classes & {"case", "readout"}) and "phase-0" not in classes
+            )
+            if other_case or "moving" in classes or child.tag == f"{{{SVG}}}animate":
+                parent.remove(child)
+    style = ET.SubElement(root, f"{{{SVG}}}style")
+    style.text = ":root *{animation:none!important}.still{display:inline!important}"
+    return ET.tostring(root, encoding="unicode") + "\n"
 
 
 def scene(index, body, readout=False):

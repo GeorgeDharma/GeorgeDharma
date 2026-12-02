@@ -3,7 +3,7 @@
 from math import erf, exp, floor, log, sqrt
 from pathlib import Path
 
-from widget_motion import CYCLE_SECONDS, HOLD
+from widget_motion import CYCLE_SECONDS, HOLD, still_frame
 
 ROOT = Path(__file__).resolve().parents[1]
 SANS = "Arial, Helvetica, sans-serif"
@@ -243,6 +243,10 @@ text{{font-family:{SANS}}}.name{{fill:#fff6e6;font-weight:700}}.sub{{fill:#d7e5d
 
 if __name__ == "__main__":
     for width, compact in [("wide", False), ("compact", True)]:
+        graphic = masthead(compact)
         (ROOT / "widgets" / f"surface-{width}.svg").write_text(
-            masthead(compact), encoding="utf-8"
+            graphic, encoding="utf-8"
+        )
+        (ROOT / "widgets" / f"surface-{width}-still.svg").write_text(
+            still_frame(graphic), encoding="utf-8"
         )

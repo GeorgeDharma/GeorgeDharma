@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="122" viewBox="0 0 900 122" role="img" aria-labelledby="t d">
+<title id="t">Delta hedging</title><desc id="d">Daily hedging averaged 249 trades per path, against 84 for the 2.5-point delta rule. The rule changed average trading cost by −$212 and the mean loss in the worst 5% of paths by +$32.</desc>
+<style>
+    svg{--bg:#f7f8f6;--ink:#172a2f;--muted:#485b62;--grid:#cfdbda;--soft:#aab9ba;--aux:#586b79;--accent:#9f4d24}
+    @media(prefers-color-scheme:dark){svg{--bg:#18222c;--ink:#f3f5ef;--muted:#b4c6c9;--grid:#394951;--soft:#687c84;--aux:#adbec9;--accent:#ffba88}}
+    text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}.back{fill:var(--bg)}
+    .sector,.metric,.tick,.chart-num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .sector{font-size:11.5px;font-weight:700;letter-spacing:1px;fill:var(--accent)}
+    .title{font-size:27px;font-weight:700;letter-spacing:-.8px}.title-m{font-size:24px;font-weight:700;letter-spacing:-.7px}
+    .method,.small{font-size:14px;fill:var(--muted)}.mini{font-size:11.5px;fill:var(--muted)}
+    .metric{font-size:30px;font-weight:700;letter-spacing:-1.3px;fill:var(--accent)}.metric-m{font-size:24px;font-weight:700;fill:var(--accent)}
+    .chart-title{font-size:11.9px;fill:var(--ink);font-weight:600}.tick{font-size:10px;fill:var(--muted)}.chart-num{font-size:12px;fill:var(--ink)}
+    .grid,.track,.guide{stroke:var(--grid);stroke-width:1}.track{stroke-width:3}
+    .guide{stroke:var(--soft);stroke-dasharray:2 3}.primary,.secondary,.interval{fill:none;stroke-width:1.9;stroke-linejoin:round}
+    .primary,.bar-main{stroke:var(--accent)}.secondary{stroke:var(--aux);stroke-dasharray:4 3}
+    .interval,.bar-other{stroke:var(--aux)}.bar-main,.bar-other{stroke-width:6;stroke-linecap:round}
+    .dot{fill:var(--accent)}.other-dot{fill:var(--bg);stroke:var(--aux);stroke-width:1.4}.neutral-dot{fill:var(--aux)}
+    .crosshair{stroke:var(--accent);stroke-dasharray:2 2;stroke-width:1.2}
+    .selected-dot{fill:var(--accent);stroke:var(--bg);stroke-width:1.2}
+    .selected-ring{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+    .whisker{stroke:var(--accent);stroke-width:2.7;stroke-linecap:round}
+    
+.case,.readout{opacity:0}.case.phase-0,.readout.phase-0{opacity:1}
+.phase-0{--delay:0s;--readout:readout-0}.phase-1{--delay:-9s;--readout:readout-1}.phase-2{--delay:-6s;--readout:readout-2}.phase-3{--delay:-3s;--readout:readout-3}
+@media(prefers-reduced-motion:no-preference){
+  .case{animation:case-view 12s linear infinite;animation-delay:var(--delay)}
+  .readout{animation:var(--readout) 12s steps(1,end) infinite}
+  .trace{animation:trace 12s ease-out infinite;animation-delay:var(--delay)}
+  @keyframes case-view{0%,17.0000%{opacity:1}19.0000%,99.999%{opacity:0}100%{opacity:1}}
+  @keyframes readout-0{0.0000%{opacity:1}25.0000%{opacity:0}}@keyframes readout-1{0%{opacity:0}25.0000%{opacity:1}50.0000%{opacity:0}}@keyframes readout-2{0%{opacity:0}50.0000%{opacity:1}75.0000%{opacity:0}}@keyframes readout-3{0%{opacity:0}75.0000%{opacity:1}100.0000%{opacity:0}}
+  @keyframes trace{0%{transform:scaleX(0)}7.5000%,100%{transform:scaleX(1)}}
+}
+</style><rect class="back" width="900" height="122" rx="7" />
+<path d="M1 12v98" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+<text x="22.00" y="29.00" class="sector" text-anchor="start">EQUITY DERIVATIVES</text><text x="22.00" y="68.00" class="title" text-anchor="start">Delta hedging</text><text x="22.00" y="96.00" class="method" text-anchor="start">Rebalancing a European put</text><g class="readout phase-0"><text x="651.00" y="55.00" class="metric" text-anchor="start">−$212</text><text x="652.00" y="79.00" class="small" text-anchor="start">Trading cost change per path</text><text x="652.00" y="100.00" class="small" text-anchor="start">2.5-point rule vs. daily</text></g><line x1="283.00" y1="20.00" x2="283.00" y2="103.00" class="grid" /><line x1="632.00" y1="20.00" x2="632.00" y2="103.00" class="grid" /><g transform="translate(307 13) scale(1.07)"><text x="0.00" y="10.00" class="chart-title" text-anchor="start">Average trades per simulated path</text><style>.focus-band{transform:translate(-3.00px,36.00px)}@media(prefers-reduced-motion:no-preference){.focus-band{animation:focus 12s ease-in-out infinite}@keyframes focus{0.0000%,19.0000%{transform:translate(-3.00px,36.00px)}25.0000%,44.0000%{transform:translate(-3.00px,54.00px)}50.0000%,69.0000%{transform:translate(-3.00px,72.00px)}75.0000%,94.0000%{transform:translate(-3.00px,18.00px)}100%{transform:translate(-3.00px,36.00px)}}}</style><rect class="focus-band" width="281" height="16" rx="4" fill="var(--accent)" opacity=".15" /><text x="0.00" y="29.50" class="tick" text-anchor="start">Daily</text><line x1="50.00" y1="26.00" x2="227.00" y2="26.00" class="track" /><line x1="50.00" y1="26.00" x2="227.00" y2="26.00" class="bar-other" /><text x="269.00" y="30.00" class="chart-num" text-anchor="end">249</text><text x="0.00" y="47.50" class="tick" text-anchor="start">2.5 pt</text><line x1="50.00" y1="44.00" x2="227.00" y2="44.00" class="track" /><line x1="50.00" y1="44.00" x2="109.31" y2="44.00" class="bar-other" /><text x="269.00" y="48.00" class="chart-num" text-anchor="end">84</text><text x="0.00" y="65.50" class="tick" text-anchor="start">5 pt</text><line x1="50.00" y1="62.00" x2="227.00" y2="62.00" class="track" /><line x1="50.00" y1="62.00" x2="77.86" y2="62.00" class="bar-other" /><text x="269.00" y="66.00" class="chart-num" text-anchor="end">39</text><text x="0.00" y="83.50" class="tick" text-anchor="start">10 pt</text><line x1="50.00" y1="80.00" x2="227.00" y2="80.00" class="track" /><line x1="50.00" y1="80.00" x2="61.03" y2="80.00" class="bar-other" /><text x="269.00" y="84.00" class="chart-num" text-anchor="end">16</text><g class="case phase-0"><g transform="translate(50 44)"><g class="trace"><line x1="0.00" y1="0.00" x2="59.31" y2="0.00" class="bar-main" /><circle cx="59.31" cy="0.00" r="3.5" class="dot" /></g></g></g></g>
+<path d="M867 25l8 -8m-7 0h7v7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<style>:root *{animation:none!important}.still{display:inline!important}</style></svg>

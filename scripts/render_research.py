@@ -7,7 +7,7 @@ from html import escape
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from widget_motion import focus_band, scene, scene_styles
+from widget_motion import focus_band, scene, scene_styles, still_frame
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "https://github.com/GeorgeDharma/"
@@ -420,13 +420,15 @@ def build(rows):
         data = draw(rows[key])
         repo = PROFILE + SOURCES[key][0]
         for size in ("wide", "compact"):
-            outputs[ROOT / "widgets" / f"{key}-{size}.svg"] = widget(
-                key, data, size == "compact"
-            )
+            graphic = widget(key, data, size == "compact")
+            outputs[ROOT / "widgets" / f"{key}-{size}.svg"] = graphic
+            outputs[ROOT / "widgets" / f"{key}-{size}-still.svg"] = still_frame(graphic)
         alt = escape(
             f"{data['name']}. {data['summary']} Open the Python project.", quote=True
         )
         readouts.append(f'''<p><a href="{repo}"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 930px)" srcset="{RAW}GeorgeDharma/main/widgets/{key}-compact-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="{RAW}GeorgeDharma/main/widgets/{key}-wide-still.svg">
   <source media="(max-width: 930px)" srcset="{RAW}GeorgeDharma/main/widgets/{key}-compact.svg">
   <img src="./widgets/{key}-wide.svg" width="100%" alt="{alt}">
 </picture></a></p>''')

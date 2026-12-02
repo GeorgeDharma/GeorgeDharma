@@ -1,6 +1,8 @@
 <p><a href="https://github.com/GeorgeDharma/options-pricing-and-hedging"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/surface-compact-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/surface-wide-still.svg">
   <source media="(max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/surface-compact.svg">
-  <img src="./widgets/surface-wide.svg" width="100%" alt="George Dharma. An animated wireframe from my European put model shows how the option price changes with the stock price and time to expiry. Open the options project.">
+  <img src="./widgets/surface-wide.svg" width="100%" alt="George Dharma. A wireframe from my European put model shows how the option price changes with the stock price and time to expiry. Open the options project.">
 </picture></a></p>
 
 I’m **George Dharma**, an MSc International Finance candidate at IAE Aix-Marseille pursuing investment banking and corporate finance roles in France. I use Excel to work out what a buyer can afford and Python to test how much risk a hedge takes off.
@@ -18,16 +20,22 @@ Each chart cycles through the settings I tested. Select one to open its code and
 <!-- research:begin -->
 
 <p><a href="https://github.com/GeorgeDharma/interest-rate-curves-and-swap-hedging"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/rates-compact-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/rates-wide-still.svg">
   <source media="(max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/rates-compact.svg">
   <img src="./widgets/rates-wide.svg" width="100%" alt="Swap hedging. At a €20m hedge cap, the worst loss was €179k on six design shocks and €235k on four further shocks. Open the Python project.">
 </picture></a></p>
 
 <p><a href="https://github.com/GeorgeDharma/options-pricing-and-hedging"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/options-compact-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/options-wide-still.svg">
   <source media="(max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/options-compact.svg">
   <img src="./widgets/options-wide.svg" width="100%" alt="Delta hedging. Daily hedging averaged 249 trades per path, against 84 for the 2.5-point delta rule. The rule changed average trading cost by −$212 and the mean loss in the worst 5% of paths by +$32. Open the Python project.">
 </picture></a></p>
 
 <p><a href="https://github.com/GeorgeDharma/industry-momentum-and-portfolio-selection"><picture>
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/momentum-compact-still.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/momentum-wide-still.svg">
   <source media="(max-width: 930px)" srcset="https://raw.githubusercontent.com/GeorgeDharma/GeorgeDharma/main/widgets/momentum-compact.svg">
   <img src="./widgets/momentum-wide.svg" width="100%" alt="Industry momentum. At a 25% allocation to momentum, annual tracking error was 1.73%. The 95% interval for annual active return was −0.28 to +1.15 percentage points. Open the Python project.">
 </picture></a></p>
