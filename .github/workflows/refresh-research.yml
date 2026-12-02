@@ -1,0 +1,37 @@
+name: Refresh research widgets
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 5 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - scripts/render_research.py
+      - .github/workflows/refresh-research.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-research-widgets
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Draw charts from the published project tables
+        run: python3 scripts/render_research.py
+      - name: Publish changed results
+        run: |
+          git add -- README.md widgets/rates-*.svg widgets/options-*.svg widgets/momentum-*.svg widgets/budget-*.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh research widgets from project results'
+          git push origin HEAD:main

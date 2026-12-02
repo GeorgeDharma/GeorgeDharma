@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="182" viewBox="0 0 380 182" role="img" aria-labelledby="t d">
+<title id="t">Industry momentum</title><desc id="d">At a 25% allocation to momentum, annual tracking error was 1.73%. The 95% interval for annual active return was −0.28 to +1.15 percentage points.</desc>
+<style>
+    svg{--bg:#f7f8f6;--ink:#172a2f;--muted:#485b62;--grid:#cfdbda;--soft:#aab9ba;--aux:#586b79;--accent:#6949a0}
+    @media(prefers-color-scheme:dark){svg{--bg:#18222c;--ink:#f3f5ef;--muted:#b4c6c9;--grid:#394951;--soft:#687c84;--aux:#adbec9;--accent:#c5a5ff}}
+    text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}.back{fill:var(--bg)}
+    .sector,.metric,.tick,.chart-num{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .sector{font-size:11.5px;font-weight:700;letter-spacing:1px;fill:var(--accent)}
+    .title{font-size:27px;font-weight:700;letter-spacing:-.8px}.title-m{font-size:24px;font-weight:700;letter-spacing:-.7px}
+    .method,.small{font-size:14px;fill:var(--muted)}.mini{font-size:11.5px;fill:var(--muted)}
+    .metric{font-size:30px;font-weight:700;letter-spacing:-1.3px;fill:var(--accent)}.metric-m{font-size:24px;font-weight:700;fill:var(--accent)}
+    .chart-title{font-size:11.9px;fill:var(--ink);font-weight:600}.tick{font-size:10px;fill:var(--muted)}.chart-num{font-size:12px;fill:var(--ink)}
+    .grid,.track,.guide{stroke:var(--grid);stroke-width:1}.track{stroke-width:3}
+    .guide{stroke:var(--soft);stroke-dasharray:2 3}.primary,.secondary,.interval{fill:none;stroke-width:1.9;stroke-linejoin:round}
+    .primary,.bar-main{stroke:var(--accent)}.secondary{stroke:var(--aux);stroke-dasharray:4 3}
+    .interval,.bar-other{stroke:var(--aux)}.bar-main,.bar-other{stroke-width:6;stroke-linecap:round}
+    .dot{fill:var(--accent)}.other-dot{fill:var(--bg);stroke:var(--aux);stroke-width:1.4}.neutral-dot{fill:var(--aux)}
+    </style><rect class="back" width="380" height="182" rx="7"/>
+<path d="M1 12v158" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+<text x="17.00" y="24.00" class="sector" text-anchor="start">PORTFOLIO SELECTION</text><text x="17.00" y="54.00" class="title-m" text-anchor="start">Industry momentum</text><text x="361.00" y="47.00" class="metric-m" text-anchor="end">1.73%</text><text x="361.00" y="65.00" class="mini" text-anchor="end">tracking error · 25% tilt</text><line x1="17.00" y1="71.00" x2="362.00" y2="71.00" class="grid"/><g transform="translate(18 76) scale(1.13)"><text x="0.00" y="10.00" class="chart-title" text-anchor="start">Active return · 95% intervals (pp)</text><line x1="106.86" y1="19.00" x2="106.86" y2="73.00" class="guide"/><text x="0.00" y="28.50" class="tick" text-anchor="start">25%</text><line x1="98.17" y1="25.00" x2="143.05" y2="25.00" class="primary"/><line x1="98.17" y1="22.00" x2="98.17" y2="28.00" class="primary"/><line x1="143.05" y1="22.00" x2="143.05" y2="28.00" class="primary"/><circle cx="120.47" cy="25.00" r="3.8" class="dot"/><text x="0.00" y="49.50" class="tick" text-anchor="start">50%</text><line x1="89.36" y1="46.00" x2="179.15" y2="46.00" class="interval"/><line x1="89.36" y1="43.00" x2="89.36" y2="49.00" class="interval"/><line x1="179.15" y1="43.00" x2="179.15" y2="49.00" class="interval"/><circle cx="133.98" cy="46.00" r="3.8" class="neutral-dot"/><text x="0.00" y="70.50" class="tick" text-anchor="start">100%</text><line x1="71.77" y1="67.00" x2="251.38" y2="67.00" class="interval"/><line x1="71.77" y1="64.00" x2="71.77" y2="70.00" class="interval"/><line x1="251.38" y1="64.00" x2="251.38" y2="70.00" class="interval"/><circle cx="161.03" cy="67.00" r="3.8" class="neutral-dot"/><text x="44.00" y="87.00" class="tick" text-anchor="middle">−2</text><text x="106.86" y="87.00" class="tick" text-anchor="middle">0</text><text x="264.00" y="87.00" class="tick" text-anchor="middle">5</text></g>
+<path d="M352 21l8 -8m-7 0h7v7" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

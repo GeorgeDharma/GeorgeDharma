@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="111" height="31" viewBox="0 0 111 31" role="img" aria-label="Portfolio">
+  <style>svg{--bg:#203b3d;--ink:#ffe1bb}@media(prefers-color-scheme:dark){svg{--bg:#e6b48c;--ink:#242a2e}}text{font:600 13px Arial,Helvetica,sans-serif;fill:var(--ink)}</style>
+  <rect x="0.5" y="0.5" width="110" height="30" rx="8" fill="var(--bg)"/>
+  <g transform="translate(9 7)" style="color:var(--ink)"><path d="M.8 5h4.8l1.5 2h7.8v7.6H.8z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></g><text x="31" y="20">Portfolio</text>
+  <path d="M91 18l6-6m-5.5 0H97v5.5" stroke="var(--ink)" stroke-width="1.25" fill="none" stroke-linecap="round"/>
+</svg>
